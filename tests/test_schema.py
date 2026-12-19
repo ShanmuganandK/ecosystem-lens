@@ -5,54 +5,16 @@ import json
 from pathlib import Path
 
 import pytest
-from jsonschema import Draft202012Validator, FormatChecker
+from jsonschema import Draft202012Validator
+
+from lens.validate import get_schema, graph_errors, schema_errors
 
 ROOT = Path(__file__).resolve().parent.parent
-SCHEMA = json.loads((ROOT / "schema/graph.schema.json").read_text())
-LAYER_OF_SOURCE = {"aws": "infra", "k8s": "workload", "dynatrace": "runtime", "gitlab": "delivery"}
+SCHEMA = get_schema()
 
 
 def load_fixture(name="tiny.json"):
     return json.loads((ROOT / "fixtures" / name).read_text())
-
-
-def schema_errors(snapshot):
-    validator = Draft202012Validator(SCHEMA, format_checker=FormatChecker())
-    return [e.message for e in validator.iter_errors(snapshot)]
-
-
-def graph_errors(snapshot):
-    """Rules JSON Schema cannot express (DATA_MODEL.md, 'Checks beyond JSON Schema')."""
-    errors = []
-    nodes = {}
-    for node in snapshot["nodes"]:
-        if node["id"] in nodes:
-            errors.append(f"duplicate node id {node['id']}")
-        nodes[node["id"]] = node
-        if node["id"].split(":", 1)[0] != node["source"]:
-            errors.append(f"id prefix does not match source: {node['id']}")
-
-    seen = set()
-    for edge in snapshot["edges"]:
-        key = (edge["from"], edge["type"], edge["to"])
-        if key in seen:
-            errors.append(f"duplicate edge {key}")
-        seen.add(key)
-        missing = [end for end in (edge["from"], edge["to"]) if end not in nodes]
-        if missing:
-            errors.append(f"edge endpoint not found: {missing}")
-            continue
-        cross_layer = nodes[edge["from"]]["layer"] != nodes[edge["to"]]["layer"]
-        if cross_layer != (edge["source"] == "join"):
-            errors.append(f"cross-layer edges must be source=join, others must not: {key}")
-
-    collected_layers = {LAYER_OF_SOURCE[run["source"]] for run in snapshot["sources"]}
-    for gap in snapshot["gaps"]:
-        if gap["node"] not in nodes:
-            errors.append(f"gap points at unknown node {gap['node']}")
-        if gap["missing_layer"] not in collected_layers:
-            errors.append(f"gap for a layer that was not collected: {gap['missing_layer']}")
-    return errors
 
 
 def test_schema_is_valid_draft_2020_12():

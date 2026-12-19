@@ -52,9 +52,9 @@ Every source writes the same shapes. The contract is `schema/graph.schema.json`;
 | `dynatrace` | runtime | `service` | Dynatrace entity ID | `dynatrace:service:SERVICE-1A2B3C` |
 | `gitlab` | delivery | `project`, `pipeline`, `commit`, `image` | project ID, pipeline ID, SHA, image digest | `gitlab:image:sha256:…` |
 
-**Proposed deviation from the build plan:** Kubernetes keys are prefixed with the cluster name. The plan's example (`k8s:pod:prod/checkout-7d9f`) would collide across clusters, and a company estate has many. *Needs your decision.*
+**Decision (approved):** Kubernetes keys are prefixed with the cluster name (`k8s:<kind>:<cluster>/...`) to prevent collisions across clusters in multi-cluster estates. See `docs/adr/ADR-002-k8s-cluster-prefixed-ids.md`.
 
-The AWS and Kubernetes keys will be reconciled with Cartography's naming in Brick 1, so IDs line up if we plug Cartography in later.
+AWS and Kubernetes keys are reconciled with Cartography's naming in `docs/CARTOGRAPHY_STUDY.md`, so IDs line up if we plug Cartography in later.
 
 ## Edge
 

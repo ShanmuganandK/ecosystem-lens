@@ -1,0 +1,216 @@
+{
+  "cluster": "kind-lens",
+  "version": {
+    "serverVersion": {
+      "gitVersion": "v1.31.0"
+    }
+  },
+  "nodes": {
+    "items": [
+      {
+        "metadata": {"name": "ip-10-0-1-5"},
+        "spec": {"providerID": "aws:///us-east-1a/i-0aaa111111111111a"},
+        "status": {"addresses": [{"type": "InternalIP", "address": "10.0.1.5"}]}
+      },
+      {
+        "metadata": {"name": "ip-10-0-2-7"},
+        "spec": {"providerID": "aws:///us-east-1b/i-0bbb222222222222b"},
+        "status": {"addresses": [{"type": "InternalIP", "address": "10.0.2.7"}]}
+      }
+    ]
+  },
+  "namespaces": {
+    "items": [
+      {"metadata": {"name": "shop"}}
+    ]
+  },
+  "deployments": {
+    "items": [
+      {
+        "metadata": {"name": "checkout", "namespace": "shop", "uid": "dep-uid-checkout"},
+        "spec": {
+          "replicas": 2,
+          "template": {
+            "spec": {
+              "containers": [
+                {
+                  "name": "checkout",
+                  "image": "registry.gitlab.com/acme/checkout@sha256:1111",
+                  "env": [{"name": "DB_PASSWORD", "value": "super-secret-value"}]
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "metadata": {"name": "cart", "namespace": "shop", "uid": "dep-uid-cart"},
+        "spec": {
+          "replicas": 2,
+          "template": {
+            "spec": {
+              "containers": [
+                {
+                  "name": "cart",
+                  "image": "registry.gitlab.com/acme/cart:v1.2.0",
+                  "env": [{"name": "API_TOKEN", "value": "another-secret-token"}]
+                }
+              ]
+            }
+          }
+        }
+      }
+    ]
+  },
+  "replicasets": {
+    "items": [
+      {
+        "metadata": {
+          "name": "checkout-7d9f",
+          "namespace": "shop",
+          "ownerReferences": [{"kind": "Deployment", "name": "checkout"}]
+        }
+      },
+      {
+        "metadata": {
+          "name": "cart-5c4b",
+          "namespace": "shop",
+          "ownerReferences": [{"kind": "Deployment", "name": "cart"}]
+        }
+      }
+    ]
+  },
+  "pods": {
+    "items": [
+      {
+        "metadata": {
+          "name": "checkout-7d9f-a1",
+          "namespace": "shop",
+          "uid": "pod-uid-a1",
+          "labels": {"app": "checkout"},
+          "ownerReferences": [{"kind": "ReplicaSet", "name": "checkout-7d9f"}]
+        },
+        "spec": {
+          "nodeName": "ip-10-0-1-5",
+          "containers": [
+            {
+              "name": "checkout",
+              "image": "registry.gitlab.com/acme/checkout@sha256:1111",
+              "env": [{"name": "DB_PASSWORD", "value": "super-secret-value"}]
+            }
+          ]
+        },
+        "status": {"phase": "Running"}
+      },
+      {
+        "metadata": {
+          "name": "checkout-7d9f-b2",
+          "namespace": "shop",
+          "uid": "pod-uid-b2",
+          "labels": {"app": "checkout"},
+          "ownerReferences": [{"kind": "ReplicaSet", "name": "checkout-7d9f"}]
+        },
+        "spec": {
+          "nodeName": "ip-10-0-2-7",
+          "containers": [
+            {
+              "name": "checkout",
+              "image": "registry.gitlab.com/acme/checkout@sha256:1111"
+            }
+          ]
+        },
+        "status": {"phase": "Running"}
+      },
+      {
+        "metadata": {
+          "name": "cart-5c4b-c3",
+          "namespace": "shop",
+          "uid": "pod-uid-c3",
+          "labels": {"app": "cart"},
+          "ownerReferences": [{"kind": "ReplicaSet", "name": "cart-5c4b"}]
+        },
+        "spec": {
+          "nodeName": "ip-10-0-1-5",
+          "containers": [
+            {
+              "name": "cart",
+              "image": "registry.gitlab.com/acme/cart:v1.2.0"
+            }
+          ]
+        },
+        "status": {"phase": "Running"}
+      },
+      {
+        "metadata": {
+          "name": "cart-5c4b-d4",
+          "namespace": "shop",
+          "uid": "pod-uid-d4",
+          "labels": {"app": "cart"},
+          "ownerReferences": [{"kind": "ReplicaSet", "name": "cart-5c4b"}]
+        },
+        "spec": {
+          "nodeName": "ip-10-0-2-7",
+          "containers": [
+            {
+              "name": "cart",
+              "image": "registry.gitlab.com/acme/cart:v1.2.0"
+            }
+          ]
+        },
+        "status": {"phase": "Running"}
+      }
+    ]
+  },
+  "services": {
+    "items": [
+      {
+        "metadata": {"name": "checkout", "namespace": "shop"},
+        "spec": {
+          "type": "LoadBalancer",
+          "selector": {"app": "checkout"},
+          "ports": [{"port": 443}]
+        },
+        "status": {
+          "loadBalancer": {
+            "ingress": [{"hostname": "shop-nlb-0abc123def.elb.us-east-1.amazonaws.com"}]
+          }
+        }
+      },
+      {
+        "metadata": {"name": "headless-empty", "namespace": "shop"},
+        "spec": {
+          "type": "ClusterIP",
+          "ports": [{"port": 8080}]
+        },
+        "status": {}
+      }
+    ]
+  },
+  "ingresses": {
+    "items": [
+      {
+        "metadata": {"name": "shop-ingress", "namespace": "shop"},
+        "spec": {
+          "rules": [
+            {
+              "host": "shop.example.internal",
+              "http": {
+                "paths": [
+                  {
+                    "path": "/checkout",
+                    "backend": {"service": {"name": "checkout", "port": {"number": 443}}}
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "status": {
+          "loadBalancer": {
+            "ingress": [{"hostname": "shop-nlb-0abc123def.elb.us-east-1.amazonaws.com"}]
+          }
+        }
+      }
+    ]
+  }
+}

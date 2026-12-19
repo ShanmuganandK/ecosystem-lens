@@ -35,8 +35,8 @@ wheels = [
 
 [[package]]
 name = "ecosystem-lens"
-version = "0.0.1"
-source = { virtual = "." }
+version = "0.1.0"
+source = { editable = "." }
 dependencies = [
     { name = "jsonschema", extra = ["format-nongpl"] },
 ]

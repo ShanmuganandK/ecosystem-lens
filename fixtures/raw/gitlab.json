@@ -1,0 +1,72 @@
+{
+  "hostname": "gitlab.example.com",
+  "entries": [
+    {
+      "project": {
+        "id": 101,
+        "path_with_namespace": "acme/checkout",
+        "default_branch": "main",
+        "web_url": "https://gitlab.example.com/acme/checkout"
+      },
+      "pipelines": [
+        {
+          "id": 501,
+          "status": "success",
+          "ref": "main",
+          "sha": "abc123def456",
+          "web_url": "https://gitlab.example.com/acme/checkout/-/pipelines/501"
+        }
+      ],
+      "commits": [
+        {
+          "id": "abc123def456",
+          "short_id": "abc123de",
+          "title": "Add idempotency check to checkout",
+          "author_name": "Alex"
+        }
+      ],
+      "images": [
+        {
+          "name": "v2.4.0",
+          "repository": "registry.gitlab.com/acme/checkout",
+          "location": "registry.gitlab.com/acme/checkout:v2.4.0",
+          "digest": "sha256:1111",
+          "revision": "abc123def456"
+        }
+      ]
+    },
+    {
+      "project": {
+        "id": 102,
+        "path_with_namespace": "acme/cart",
+        "default_branch": "main",
+        "web_url": "https://gitlab.example.com/acme/cart"
+      },
+      "pipelines": [
+        {
+          "id": 502,
+          "status": "success",
+          "ref": "main",
+          "sha": "def456abc123",
+          "web_url": "https://gitlab.example.com/acme/cart/-/pipelines/502"
+        }
+      ],
+      "commits": [
+        {
+          "id": "def456abc123",
+          "short_id": "def456ab",
+          "title": "Bump cart cache TTL",
+          "author_name": "Sam"
+        }
+      ],
+      "images": [
+        {
+          "name": "v1.2.0",
+          "repository": "registry.gitlab.com/acme/cart",
+          "location": "registry.gitlab.com/acme/cart:v1.2.0",
+          "pipeline_id": 502
+        }
+      ]
+    }
+  ]
+}

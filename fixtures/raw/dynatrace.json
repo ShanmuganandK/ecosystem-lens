@@ -1,0 +1,32 @@
+{
+  "context": "sandbox-dt",
+  "timeframe": "2h",
+  "records": [
+    {
+      "id": "SERVICE-CHECKOUT1",
+      "entity.name": "checkout-service",
+      "serviceType": "WEB_REQUEST_SERVICE",
+      "k8s.cluster.name": "kind-lens",
+      "k8s.namespace.name": "shop",
+      "k8s.workload.name": "checkout",
+      "calls": ["SERVICE-PAYMENT1"],
+      "called_by": []
+    },
+    {
+      "id": "SERVICE-PAYMENT1",
+      "entity.name": "payment-gateway",
+      "serviceType": "EXTERNAL_SERVICE",
+      "calls": [],
+      "called_by": ["SERVICE-CHECKOUT1"]
+    }
+  ],
+  "calls": [
+    {
+      "from": "SERVICE-CHECKOUT1",
+      "to": "SERVICE-PAYMENT1",
+      "avg_latency_ms": 42.5,
+      "error_rate": 0.002,
+      "window": "2h"
+    }
+  ]
+}
