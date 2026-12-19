@@ -1,0 +1,63 @@
+{
+  "schema_version": "0.1",
+  "generated_at": "2026-12-19T09:00:05Z",
+  "sources": [
+    {"source": "aws", "collected_at": "2026-12-19T09:00:00Z", "scope": "123456789012/us-east-1"},
+    {"source": "k8s", "collected_at": "2026-12-19T09:00:00Z", "scope": "kind-lens"}
+  ],
+  "nodes": [
+    {"id": "aws:account:123456789012", "kind": "Account", "layer": "infra", "source": "aws", "attrs": {"name": "sandbox"}, "observed_at": "2026-12-19T09:00:00Z"},
+    {"id": "aws:vpc:vpc-0a1b2c3d", "kind": "VPC", "layer": "infra", "source": "aws", "attrs": {"cidr": "10.0.0.0/16", "region": "us-east-1"}, "observed_at": "2026-12-19T09:00:00Z"},
+    {"id": "aws:az:us-east-1a", "kind": "AvailabilityZone", "layer": "infra", "source": "aws", "attrs": {"region": "us-east-1"}, "observed_at": "2026-12-19T09:00:00Z"},
+    {"id": "aws:az:us-east-1b", "kind": "AvailabilityZone", "layer": "infra", "source": "aws", "attrs": {"region": "us-east-1"}, "observed_at": "2026-12-19T09:00:00Z"},
+    {"id": "aws:subnet:subnet-0aaa1111", "kind": "Subnet", "layer": "infra", "source": "aws", "attrs": {"cidr": "10.0.1.0/24", "availability_zone": "us-east-1a"}, "observed_at": "2026-12-19T09:00:00Z"},
+    {"id": "aws:subnet:subnet-0bbb2222", "kind": "Subnet", "layer": "infra", "source": "aws", "attrs": {"cidr": "10.0.2.0/24", "availability_zone": "us-east-1b"}, "observed_at": "2026-12-19T09:00:00Z"},
+    {"id": "aws:ec2:i-0aaa111111111111a", "kind": "EC2Instance", "layer": "infra", "source": "aws", "attrs": {"instance_type": "m6i.large", "private_ip": "10.0.1.5", "state": "running"}, "observed_at": "2026-12-19T09:00:00Z"},
+    {"id": "aws:ec2:i-0bbb222222222222b", "kind": "EC2Instance", "layer": "infra", "source": "aws", "attrs": {"instance_type": "m6i.large", "private_ip": "10.0.2.7", "state": "running"}, "observed_at": "2026-12-19T09:00:00Z"},
+    {"id": "aws:lb:arn:aws:elasticloadbalancing:us-east-1:123456789012:loadbalancer/net/shop-nlb/0abc123def", "kind": "LoadBalancer", "layer": "infra", "source": "aws", "attrs": {"type": "network", "dns_name": "shop-nlb-0abc123def.elb.us-east-1.amazonaws.com", "scheme": "internet-facing"}, "observed_at": "2026-12-19T09:00:00Z"},
+
+    {"id": "k8s:cluster:kind-lens", "kind": "Cluster", "layer": "workload", "source": "k8s", "attrs": {"version": "v1.31.0"}, "observed_at": "2026-12-19T09:00:00Z"},
+    {"id": "k8s:node:kind-lens/ip-10-0-1-5", "kind": "Node", "layer": "workload", "source": "k8s", "attrs": {"provider_id": "aws:///us-east-1a/i-0aaa111111111111a"}, "observed_at": "2026-12-19T09:00:00Z"},
+    {"id": "k8s:node:kind-lens/ip-10-0-2-7", "kind": "Node", "layer": "workload", "source": "k8s", "attrs": {"provider_id": "aws:///us-east-1b/i-0bbb222222222222b"}, "observed_at": "2026-12-19T09:00:00Z"},
+    {"id": "k8s:namespace:kind-lens/shop", "kind": "Namespace", "layer": "workload", "source": "k8s", "attrs": {}, "observed_at": "2026-12-19T09:00:00Z"},
+    {"id": "k8s:deployment:kind-lens/shop/checkout", "kind": "Deployment", "layer": "workload", "source": "k8s", "attrs": {"replicas": 2, "image": "registry.gitlab.com/acme/checkout@sha256:1111"}, "observed_at": "2026-12-19T09:00:00Z"},
+    {"id": "k8s:deployment:kind-lens/shop/cart", "kind": "Deployment", "layer": "workload", "source": "k8s", "attrs": {"replicas": 2, "image": "registry.gitlab.com/acme/cart@sha256:2222"}, "observed_at": "2026-12-19T09:00:00Z"},
+    {"id": "k8s:pod:kind-lens/shop/checkout-7d9f-a1", "kind": "Pod", "layer": "workload", "source": "k8s", "attrs": {"phase": "Running"}, "observed_at": "2026-12-19T09:00:00Z"},
+    {"id": "k8s:pod:kind-lens/shop/checkout-7d9f-b2", "kind": "Pod", "layer": "workload", "source": "k8s", "attrs": {"phase": "Running"}, "observed_at": "2026-12-19T09:00:00Z"},
+    {"id": "k8s:pod:kind-lens/shop/cart-5c4b-c3", "kind": "Pod", "layer": "workload", "source": "k8s", "attrs": {"phase": "Running"}, "observed_at": "2026-12-19T09:00:00Z"},
+    {"id": "k8s:pod:kind-lens/shop/cart-5c4b-d4", "kind": "Pod", "layer": "workload", "source": "k8s", "attrs": {"phase": "Running"}, "observed_at": "2026-12-19T09:00:00Z"},
+    {"id": "k8s:service:kind-lens/shop/checkout", "kind": "Service", "layer": "workload", "source": "k8s", "attrs": {"type": "LoadBalancer", "lb_hostname": "shop-nlb-0abc123def.elb.us-east-1.amazonaws.com"}, "observed_at": "2026-12-19T09:00:00Z"}
+  ],
+  "edges": [
+    {"from": "aws:account:123456789012", "to": "aws:vpc:vpc-0a1b2c3d", "type": "CONTAINS", "source": "aws", "confidence": "exact"},
+    {"from": "aws:vpc:vpc-0a1b2c3d", "to": "aws:subnet:subnet-0aaa1111", "type": "CONTAINS", "source": "aws", "confidence": "exact"},
+    {"from": "aws:vpc:vpc-0a1b2c3d", "to": "aws:subnet:subnet-0bbb2222", "type": "CONTAINS", "source": "aws", "confidence": "exact"},
+    {"from": "aws:az:us-east-1a", "to": "aws:subnet:subnet-0aaa1111", "type": "CONTAINS", "source": "aws", "confidence": "exact"},
+    {"from": "aws:az:us-east-1b", "to": "aws:subnet:subnet-0bbb2222", "type": "CONTAINS", "source": "aws", "confidence": "exact"},
+    {"from": "aws:subnet:subnet-0aaa1111", "to": "aws:ec2:i-0aaa111111111111a", "type": "CONTAINS", "source": "aws", "confidence": "exact"},
+    {"from": "aws:subnet:subnet-0bbb2222", "to": "aws:ec2:i-0bbb222222222222b", "type": "CONTAINS", "source": "aws", "confidence": "exact"},
+    {"from": "aws:vpc:vpc-0a1b2c3d", "to": "aws:lb:arn:aws:elasticloadbalancing:us-east-1:123456789012:loadbalancer/net/shop-nlb/0abc123def", "type": "CONTAINS", "source": "aws", "confidence": "exact"},
+
+    {"from": "k8s:cluster:kind-lens", "to": "k8s:node:kind-lens/ip-10-0-1-5", "type": "CONTAINS", "source": "k8s", "confidence": "exact"},
+    {"from": "k8s:cluster:kind-lens", "to": "k8s:node:kind-lens/ip-10-0-2-7", "type": "CONTAINS", "source": "k8s", "confidence": "exact"},
+    {"from": "k8s:cluster:kind-lens", "to": "k8s:namespace:kind-lens/shop", "type": "CONTAINS", "source": "k8s", "confidence": "exact"},
+    {"from": "k8s:namespace:kind-lens/shop", "to": "k8s:deployment:kind-lens/shop/checkout", "type": "CONTAINS", "source": "k8s", "confidence": "exact"},
+    {"from": "k8s:namespace:kind-lens/shop", "to": "k8s:deployment:kind-lens/shop/cart", "type": "CONTAINS", "source": "k8s", "confidence": "exact"},
+    {"from": "k8s:namespace:kind-lens/shop", "to": "k8s:service:kind-lens/shop/checkout", "type": "CONTAINS", "source": "k8s", "confidence": "exact"},
+    {"from": "k8s:deployment:kind-lens/shop/checkout", "to": "k8s:pod:kind-lens/shop/checkout-7d9f-a1", "type": "OWNS", "source": "k8s", "confidence": "exact"},
+    {"from": "k8s:deployment:kind-lens/shop/checkout", "to": "k8s:pod:kind-lens/shop/checkout-7d9f-b2", "type": "OWNS", "source": "k8s", "confidence": "exact"},
+    {"from": "k8s:deployment:kind-lens/shop/cart", "to": "k8s:pod:kind-lens/shop/cart-5c4b-c3", "type": "OWNS", "source": "k8s", "confidence": "exact"},
+    {"from": "k8s:deployment:kind-lens/shop/cart", "to": "k8s:pod:kind-lens/shop/cart-5c4b-d4", "type": "OWNS", "source": "k8s", "confidence": "exact"},
+    {"from": "k8s:pod:kind-lens/shop/checkout-7d9f-a1", "to": "k8s:node:kind-lens/ip-10-0-1-5", "type": "RUNS_ON", "source": "k8s", "confidence": "exact", "attrs": {"key": "spec.nodeName"}},
+    {"from": "k8s:pod:kind-lens/shop/checkout-7d9f-b2", "to": "k8s:node:kind-lens/ip-10-0-2-7", "type": "RUNS_ON", "source": "k8s", "confidence": "exact", "attrs": {"key": "spec.nodeName"}},
+    {"from": "k8s:pod:kind-lens/shop/cart-5c4b-c3", "to": "k8s:node:kind-lens/ip-10-0-1-5", "type": "RUNS_ON", "source": "k8s", "confidence": "exact", "attrs": {"key": "spec.nodeName"}},
+    {"from": "k8s:pod:kind-lens/shop/cart-5c4b-d4", "to": "k8s:node:kind-lens/ip-10-0-2-7", "type": "RUNS_ON", "source": "k8s", "confidence": "exact", "attrs": {"key": "spec.nodeName"}},
+    {"from": "k8s:service:kind-lens/shop/checkout", "to": "k8s:pod:kind-lens/shop/checkout-7d9f-a1", "type": "SELECTS", "source": "k8s", "confidence": "exact"},
+    {"from": "k8s:service:kind-lens/shop/checkout", "to": "k8s:pod:kind-lens/shop/checkout-7d9f-b2", "type": "SELECTS", "source": "k8s", "confidence": "exact"},
+
+    {"from": "k8s:node:kind-lens/ip-10-0-1-5", "to": "aws:ec2:i-0aaa111111111111a", "type": "IS", "source": "join", "confidence": "exact", "attrs": {"key": "spec.providerID"}},
+    {"from": "k8s:node:kind-lens/ip-10-0-2-7", "to": "aws:ec2:i-0bbb222222222222b", "type": "IS", "source": "join", "confidence": "exact", "attrs": {"key": "spec.providerID"}},
+    {"from": "k8s:service:kind-lens/shop/checkout", "to": "aws:lb:arn:aws:elasticloadbalancing:us-east-1:123456789012:loadbalancer/net/shop-nlb/0abc123def", "type": "EXPOSED_BY", "source": "join", "confidence": "exact", "attrs": {"key": "status.loadBalancer.ingress[0].hostname"}}
+  ],
+  "gaps": []
+}

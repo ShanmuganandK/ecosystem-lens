@@ -1,0 +1,8 @@
+# Snapshots are a map of real systems: never commit them.
+snapshots/*
+!snapshots/.gitkeep
+
+.venv/
+__pycache__/
+.pytest_cache/
+*.pyc

@@ -1,0 +1,16 @@
+[project]
+name = "ecosystem-lens"
+version = "0.0.1"
+description = "One graph of AWS, Kubernetes, Dynatrace and GitLab, drawn as self-contained HTML views."
+requires-python = ">=3.12"
+dependencies = [
+    "jsonschema[format-nongpl]>=4.23",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

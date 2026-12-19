@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ecosystem-lens.local/schema/graph.schema.json",
+  "title": "Ecosystem Lens snapshot",
+  "description": "One graph of nodes, edges and gap markers. Graph-wide rules (unique IDs, edge endpoints exist, cross-layer edges are joins) are checked in code; see docs/DATA_MODEL.md.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "generated_at", "sources", "nodes", "edges", "gaps"],
+  "properties": {
+    "schema_version": {"const": "0.1"},
+    "generated_at": {"$ref": "#/$defs/timestamp"},
+    "sources": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/sourceRun"}
+    },
+    "nodes": {"type": "array", "items": {"$ref": "#/$defs/node"}},
+    "edges": {"type": "array", "items": {"$ref": "#/$defs/edge"}},
+    "gaps": {"type": "array", "items": {"$ref": "#/$defs/gap"}}
+  },
+  "$defs": {
+    "timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$",
+      "description": "UTC, RFC 3339."
+    },
+    "layer": {"enum": ["infra", "workload", "runtime", "delivery"]},
+    "collectorSource": {"enum": ["aws", "k8s", "dynatrace", "gitlab"]},
+    "nodeId": {
+      "type": "string",
+      "pattern": "^(aws|k8s|dynatrace|gitlab):[a-z0-9]+:.+$",
+      "description": "<source>:<kind>:<natural key>"
+    },
+    "attrs": {"type": "object"},
+    "sourceRun": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source", "collected_at"],
+      "properties": {
+        "source": {"$ref": "#/$defs/collectorSource"},
+        "collected_at": {"$ref": "#/$defs/timestamp"},
+        "scope": {"type": "string", "description": "What was collected, e.g. cluster name, account ID, tenant."}
+      }
+    },
+    "node": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind", "layer", "source", "attrs", "observed_at"],
+      "properties": {
+        "id": {"$ref": "#/$defs/nodeId"},
+        "kind": {"type": "string", "pattern": "^[A-Z][A-Za-z0-9]*$"},
+        "layer": {"$ref": "#/$defs/layer"},
+        "source": {"$ref": "#/$defs/collectorSource"},
+        "attrs": {"$ref": "#/$defs/attrs"},
+        "observed_at": {"$ref": "#/$defs/timestamp"}
+      },
+      "allOf": [
+        {"if": {"properties": {"source": {"const": "aws"}}}, "then": {"properties": {"layer": {"const": "infra"}}}},
+        {"if": {"properties": {"source": {"const": "k8s"}}}, "then": {"properties": {"layer": {"const": "workload"}}}},
+        {"if": {"properties": {"source": {"const": "dynatrace"}}}, "then": {"properties": {"layer": {"const": "runtime"}}}},
+        {"if": {"properties": {"source": {"const": "gitlab"}}}, "then": {"properties": {"layer": {"const": "delivery"}}}}
+      ]
+    },
+    "edge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["from", "to", "type", "source", "confidence"],
+      "properties": {
+        "from": {"$ref": "#/$defs/nodeId"},
+        "to": {"$ref": "#/$defs/nodeId"},
+        "type": {"enum": ["CONTAINS", "OWNS", "SELECTS", "RUNS_ON", "CALLS", "IS", "EXPOSED_BY", "BUILT_FROM"]},
+        "source": {"enum": ["aws", "k8s", "dynatrace", "gitlab", "join"]},
+        "confidence": {"enum": ["exact", "inferred"]},
+        "attrs": {"$ref": "#/$defs/attrs"}
+      }
+    },
+    "gap": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["node", "missing_layer", "reason"],
+      "properties": {
+        "node": {"$ref": "#/$defs/nodeId"},
+        "missing_layer": {"$ref": "#/$defs/layer"},
+        "reason": {"type": "string", "minLength": 1}
+      }
+    }
+  }
+}
